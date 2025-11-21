@@ -1,4 +1,3 @@
-use std::ffi::OsStr;
 use std::{thread, time};
 use sysinfo::{ProcessRefreshKind, RefreshKind, System};
 
@@ -7,11 +6,12 @@ fn main() {
 
     loop {
         system.refresh_specifics(
-            RefreshKind::new().with_processes(ProcessRefreshKind::everything().without_cpu()),
+            RefreshKind::nothing().with_processes(ProcessRefreshKind::everything().without_cpu()),
         );
 
-        let mut fellowship_processes = system.processes_by_exact_name(OsStr::new("fellowship-Win64-Shipping.exe"));
-        let fellowship_live = fellowship_processes.next().is_some();
+        let fellowship_live = system.processes().values().any(|process| {
+            process.name() == "fellowship-Win64-Shipping.exe"
+        });
 
         println!("{{ \"Fellowship\": {} }}", fellowship_live);
 
